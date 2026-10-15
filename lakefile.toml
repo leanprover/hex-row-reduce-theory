@@ -1,5 +1,5 @@
-name = "hex-row-reduce-mathlib"
-defaultTargets = ["HexRowReduceMathlib"]
+name = "hex-row-reduce-theory"
+defaultTargets = ["HexRowReduceTheory"]
 
 leanOptions = [
   { name = "doc.verso", value = true },
@@ -7,14 +7,14 @@ leanOptions = [
 ]
 
 [[require]]
-name = "HexMatrixMathlib"
-git = "https://github.com/leanprover/hex-matrix-mathlib.git"
-rev = "v0.9.0"
+name = "HexMatrixTheory"
+git = "https://github.com/leanprover/hex-matrix-theory.git"
+rev = "v0.10.0"
 
 [[require]]
 name = "HexRowReduce"
 git = "https://github.com/leanprover/hex-row-reduce.git"
-rev = "v0.9.0"
+rev = "v0.10.0"
 
 [[require]]
 name = "mathlib"
@@ -22,8 +22,8 @@ git = "https://github.com/leanprover-community/mathlib4.git"
 rev = "6b7abb3c7686292736be2955bd3eb9ebf63b456a"
 
 [[lean_lib]]
-name = "HexRowReduceMathlib"
+name = "HexRowReduceTheory"
 
 [[lean_lib]]
-name = "HexRowReduceMathlibTests"
-globs = ["HexRowReduceMathlib.Tests"]
+name = "HexRowReduceTheoryTests"
+globs = ["HexRowReduceTheory.Tests"]

@@ -1,15 +1,15 @@
-# hex-row-reduce-mathlib
+# hex-row-reduce-theory
 
 Part of [`hex`](https://github.com/kim-em/hex-dev), a computer algebra
 library for Lean 4. The aim is fast executable code, fully verified, built
 with spec-driven development.
 
-`hex-row-reduce-mathlib` is the Mathlib bridge for
+`hex-row-reduce-theory` is the theory companion of
 [`hex-row-reduce`](https://github.com/leanprover/hex-row-reduce). It proves that
 the executable row reduction, rank, row span, and nullspace agree with
 Mathlib's noncomputable linear-algebra definitions. It depends on
 [`hex-row-reduce`](https://github.com/leanprover/hex-row-reduce),
-[`hex-matrix-mathlib`](https://github.com/leanprover/hex-matrix-mathlib), and
+[`hex-matrix-theory`](https://github.com/leanprover/hex-matrix-theory), and
 Mathlib.
 
 # Quickstart
@@ -18,15 +18,15 @@ Add to your `lakefile.toml`:
 
 ```toml
 [[require]]
-name = "hex-row-reduce-mathlib"
-git = "https://github.com/leanprover/hex-row-reduce-mathlib.git"
+name = "hex-row-reduce-theory"
+git = "https://github.com/leanprover/hex-row-reduce-theory.git"
 rev = "main"
 ```
 
 ```lean
-import HexRowReduceMathlib
+import HexRowReduceTheory
 
-open HexMatrixMathlib
+open HexMatrixTheory
 
 -- The computed rank agrees with Mathlib's `Matrix.rank`.
 #check @rank_eq
@@ -87,7 +87,7 @@ with unique affine coordinates, or a separator with `yᵀA = 0` and
 coordinates. Both term forms handle empty shapes.
 
 Arithmetic proof checking uses scaled integer lists and structural recursion.
-`HexMatrixMathlib.inverse_of_checkList`, `solve_of_checkList` and
+`HexMatrixTheory.inverse_of_checkList`, `solve_of_checkList` and
 `solveResult_of_checkList` prove soundness for arbitrary passing certificates;
 their proofs do not replay elimination. The initial numeric handler accepts
 `ℚ`; other carriers are available to separately registered extensions.

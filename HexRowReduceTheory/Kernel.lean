@@ -6,13 +6,13 @@ Authors: Kim Morrison
 module
 
 public import HexRowReduce.Kernel
-public import HexRowReduceMathlib.InverseSolve
-public import HexMatrixMathlib.Rational
-public import HexMatrixMathlib.ListProducts
+public import HexRowReduceTheory.InverseSolve
+public import HexMatrixTheory.Rational
+public import HexMatrixTheory.ListProducts
 
 public section
 
-namespace HexMatrixMathlib
+namespace HexMatrixTheory
 
 attribute [local instance 2000] Field.toGrindField
 
@@ -748,4 +748,4 @@ theorem zero_matrix (n m : Nat) :
 
 end FieldCertificate
 
-end HexMatrixMathlib
+end HexMatrixTheory

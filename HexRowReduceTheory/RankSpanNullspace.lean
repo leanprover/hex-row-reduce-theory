@@ -6,7 +6,7 @@ Authors: Kim Morrison
 
 module
 
-public import HexMatrixMathlib.Vector
+public import HexMatrixTheory.Vector
 public import HexRowReduce
 public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 public import Mathlib.LinearAlgebra.Dimension.Constructions
@@ -15,7 +15,7 @@ public import Mathlib.LinearAlgebra.Matrix.Rank
 public section
 
 /-!
-Rank, row-span, and nullspace correspondence theorems for `hex-matrix-mathlib`.
+Rank, row-span, and nullspace correspondence theorems for `hex-matrix-theory`.
 
 This module converts the executable `Hex.Matrix` row-reduction data into
 Mathlib's function-based matrix model, then states theorems relating
@@ -23,7 +23,7 @@ computed rank, span membership, and nullspace bases to Mathlib's
 noncomputable linear-algebra definitions.
 -/
 
-namespace HexMatrixMathlib
+namespace HexMatrixTheory
 
 universe u
 
@@ -273,4 +273,4 @@ theorem rank_eq [Field R]
   have hDadd : D.rank + (m - D.rank) = m := Nat.add_sub_of_le E.toIsEchelonForm.rank_le_m
   exact Nat.add_right_cancel (hDadd.trans hrank_add.symm)
 
-end HexMatrixMathlib
+end HexMatrixTheory

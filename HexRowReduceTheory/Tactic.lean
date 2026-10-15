@@ -5,16 +5,16 @@ Authors: Kim Morrison
 -/
 module
 
-public import HexRowReduceMathlib.Kernel
-public meta import HexRowReduceMathlib.Kernel
+public import HexRowReduceTheory.Kernel
+public meta import HexRowReduceTheory.Kernel
 public meta import HexRowReduce.Witness
 public meta import Lean
 
 public meta section
 
-namespace HexRowReduceMathlib.Tactic
+namespace HexRowReduceTheory.Tactic
 
-open Lean Meta Elab HexMatrixMathlib HexMatrixMathlib.Literal Hex.Matrix.Lists
+open Lean Meta Elab HexMatrixTheory HexMatrixTheory.Literal Hex.Matrix.Lists
 
 local instance : Lean.Grind.Field ℚ := Field.toGrindField
 
@@ -436,4 +436,4 @@ syntax (name := solveTac) &"solve" : tactic
   | .declined msg => throwError "solve: declined: {msg}"
   | .success proof => Tactic.closeMainGoal `solve proof
 
-end HexRowReduceMathlib.Tactic
+end HexRowReduceTheory.Tactic

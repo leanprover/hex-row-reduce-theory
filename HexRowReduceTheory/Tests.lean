@@ -5,13 +5,13 @@ Authors: Kim Morrison
 -/
 module
 
-public import HexRowReduceMathlib.Tactic
+public import HexRowReduceTheory.Tactic
 
 public section
 
-namespace HexRowReduceMathlib.Tests
+namespace HexRowReduceTheory.Tests
 
-open HexMatrixMathlib
+open HexMatrixTheory
 
 theorem inverse_product :
     (!![1, 2; 3, 4] : Matrix (Fin 2) (Fin 2) ℚ) * !![-2, 1; 3 / 2, -1 / 2] = 1 := by inverse
@@ -113,10 +113,10 @@ opaque hiddenMatrix : Matrix (Fin 1) (Fin 1) ℚ := !![1]
 opaque hiddenVector : Fin 1 → ℚ := ![1]
 
 run_cmd Command.liftTermElabM do
-  match ← HexRowReduceMathlib.Tactic.readMatrix (mkConst ``hiddenMatrix) with
+  match ← HexRowReduceTheory.Tactic.readMatrix (mkConst ``hiddenMatrix) with
   | .notApplicable => pure ()
   | _ => throwError "numeric matrix recognition claimed an opaque constant"
-  match ← HexRowReduceMathlib.Tactic.readVector (mkConst ``hiddenVector) with
+  match ← HexRowReduceTheory.Tactic.readVector (mkConst ``hiddenVector) with
   | .notApplicable => pure ()
   | _ => throwError "numeric vector recognition claimed an opaque constant"
 
@@ -126,7 +126,7 @@ run_cmd Command.liftTermElabM do
     let op ← Term.elabTermAndSynthesize term none
     let unknown ← Meta.mkFreshExprMVar (← Meta.inferType op)
     for target in [← Meta.mkEq op unknown, ← Meta.mkEq unknown op] do
-      match ← HexRowReduceMathlib.Tactic.inverseGoal target with
+      match ← HexRowReduceTheory.Tactic.inverseGoal target with
       | .notApplicable => pure ()
       | _ => throwError "numeric inverse claimed an unresolved target"
       if ← unknown.mvarId!.isAssigned then
@@ -135,7 +135,7 @@ run_cmd Command.liftTermElabM do
 run_cmd Command.liftTermElabM do
   let matrixType ← Term.elabType (← `(Matrix (Fin 2) (Fin 2) ℚ))
   let A ← Meta.mkFreshExprMVar matrixType
-  match ← HexRowReduceMathlib.Tactic.readMatrix A with
+  match ← HexRowReduceTheory.Tactic.readMatrix A with
   | .notApplicable => pure ()
   | _ => throwError "numeric matrix recognition claimed an unresolved metavariable"
   if ← A.mvarId!.isAssigned then
@@ -144,7 +144,7 @@ run_cmd Command.liftTermElabM do
 run_cmd Command.liftTermElabM do
   let vectorType ← Term.elabType (← `(Fin 2 → ℚ))
   let v ← Meta.mkFreshExprMVar vectorType
-  match ← HexRowReduceMathlib.Tactic.readVector v with
+  match ← HexRowReduceTheory.Tactic.readVector v with
   | .notApplicable => pure ()
   | _ => throwError "numeric vector recognition claimed an unresolved metavariable"
   if ← v.mvarId!.isAssigned then
@@ -159,7 +159,7 @@ run_cmd do
       unless [``propext, ``Classical.choice, ``Quot.sound].contains axiomName do
         throwError "unexpected axiom in {name}: {axiomName}"
 
-/-- info: 'HexRowReduceMathlib.Tests.solve_residual' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'HexRowReduceTheory.Tests.solve_residual' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms solve_residual
 
@@ -187,10 +187,10 @@ example : ((fun i j : Fin 2 => if i = j then (2 : ℚ) else 0) : Matrix (Fin 2) 
 
 run_cmd do
   for (kind, expected) in [
-      (``HexRowReduceMathlib.Tactic.inverseTac,
-        [``HexRowReduceMathlib.Tactic.evalInverse, ``HexRowReduceMathlib.Tactic.inverseFallback]),
-      (``HexRowReduceMathlib.Tactic.solveTac,
-        [``HexRowReduceMathlib.Tactic.evalSolve, ``HexRowReduceMathlib.Tactic.solveFallback])] do
+      (``HexRowReduceTheory.Tactic.inverseTac,
+        [``HexRowReduceTheory.Tactic.evalInverse, ``HexRowReduceTheory.Tactic.inverseFallback]),
+      (``HexRowReduceTheory.Tactic.solveTac,
+        [``HexRowReduceTheory.Tactic.evalSolve, ``HexRowReduceTheory.Tactic.solveFallback])] do
     let handlers := (tacticElabAttribute.getEntries (← getEnv) kind).map (·.declName)
     unless handlers == expected do
       throwError "unexpected shipped handler order: {handlers}"
@@ -201,10 +201,10 @@ section Delegation
   logInfo "row reduction extension"
   evalTactic (← `(tactic| assumption))
 
-attribute [local tactic HexRowReduceMathlib.Tactic.inverseTac] extensionStub
-attribute [local tactic HexRowReduceMathlib.Tactic.inverseTac] HexRowReduceMathlib.Tactic.evalInverse
-attribute [local tactic HexRowReduceMathlib.Tactic.solveTac] extensionStub
-attribute [local tactic HexRowReduceMathlib.Tactic.solveTac] HexRowReduceMathlib.Tactic.evalSolve
+attribute [local tactic HexRowReduceTheory.Tactic.inverseTac] extensionStub
+attribute [local tactic HexRowReduceTheory.Tactic.inverseTac] HexRowReduceTheory.Tactic.evalInverse
+attribute [local tactic HexRowReduceTheory.Tactic.solveTac] extensionStub
+attribute [local tactic HexRowReduceTheory.Tactic.solveTac] HexRowReduceTheory.Tactic.evalSolve
 
 /-- info: row reduction extension -/
 #guard_msgs in
@@ -227,10 +227,10 @@ private meta def termStub : Term.TermElab := fun _ _ => do
   logInfo "row reduction term extension"
   return Lean.mkNatLit 2
 
-attribute [local term_elab HexRowReduceMathlib.Tactic.inverseTerm] termStub
-attribute [local term_elab HexRowReduceMathlib.Tactic.inverseTerm] HexRowReduceMathlib.Tactic.elabInverseTerm
-attribute [local term_elab HexRowReduceMathlib.Tactic.solveTerm] termStub
-attribute [local term_elab HexRowReduceMathlib.Tactic.solveTerm] HexRowReduceMathlib.Tactic.elabSolveTerm
+attribute [local term_elab HexRowReduceTheory.Tactic.inverseTerm] termStub
+attribute [local term_elab HexRowReduceTheory.Tactic.inverseTerm] HexRowReduceTheory.Tactic.elabInverseTerm
+attribute [local term_elab HexRowReduceTheory.Tactic.solveTerm] termStub
+attribute [local term_elab HexRowReduceTheory.Tactic.solveTerm] HexRowReduceTheory.Tactic.elabSolveTerm
 
 /-- info: row reduction term extension -/
 #guard_msgs in
@@ -253,4 +253,4 @@ example : Hex.Matrix.checkSolutionList 1 1 [[2]] [1] [1] = false := by decide +k
 example : Hex.Matrix.checkSolveList 1 1 [[0]] [1]
     (.inconsistent ⟨1, [[0]]⟩ ⟨1, [1]⟩ ⟨1, [0]⟩) = false := by decide +kernel
 
-end HexRowReduceMathlib.Tests
+end HexRowReduceTheory.Tests

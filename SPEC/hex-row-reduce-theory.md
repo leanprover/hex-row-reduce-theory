@@ -1,4 +1,4 @@
-# hex-row-reduce-mathlib (depends on hex-row-reduce + hex-matrix-mathlib + Mathlib)
+# hex-row-reduce-theory (depends on hex-row-reduce + hex-matrix-theory + Mathlib)
 
 ## Ownership
 
@@ -8,7 +8,7 @@ list certificate checkers remain in HexRowReduce.
 
 Mathlib correspondence for `hex-row-reduce`: connects our computable RREF / rank / span /
 nullspace machinery to Mathlib's noncomputable linear-algebra definitions, via
-the base `matrixEquiv` from `hex-matrix-mathlib`.
+the base `matrixEquiv` from `hex-matrix-theory`.
 
 **Rank:** Our `RowEchelonData.rank` (computed via RREF) agrees with Mathlib's
 `Matrix.rank` (noncomputable, `finrank R (LinearMap.range M.mulVecLin)`):
@@ -65,8 +65,8 @@ theorem spanCoeffs_eq_linearCombination [Field R] [DecidableEq R]
 ```
 
 All four theorems above exist in
-`HexRowReduceMathlib/RankSpanNullspace.lean`, in namespace
-`HexMatrixMathlib`. In particular, `rank_eq` and `nullspace_span_eq_ker`
+`HexRowReduceTheory/RankSpanNullspace.lean`, in namespace
+`HexMatrixTheory`. In particular, `rank_eq` and `nullspace_span_eq_ker`
 require Mathlib `[Field R]` but no `DecidableEq R` when supplied a reduced
 witness; instantiating that witness with executable `rowReduce` additionally
 requires `[DecidableEq R]`.
@@ -76,7 +76,7 @@ requires `[DecidableEq R]`.
 The inverse and solve theorems in this section and the next are required
 extensions, paired with the computational contracts in
 [hex-row-reduce](../../HexRowReduce/SPEC/hex-row-reduce.md#field-inverse-and-complete-linear-solve).
-They live in namespace `HexMatrixMathlib`. Their coefficient assumptions
+They live in namespace `HexMatrixTheory`. Their coefficient assumptions
 are Mathlib `[Field F] [DecidableEq F]`, using the induced
 `Field.toGrindField` instance for the executable calls. Choose that instance
 before defining inputs and outputs, for example with
@@ -159,7 +159,7 @@ and an `IsRowReduced` witness. Reuse it within that module, or expose it
 if the new correspondence theorems live in a separate module. This gives
 an affine translate of the entire kernel, rather than only a residual
 check on one solution. The
-existing `vectorEquiv_mulVec` in `HexMatrixMathlib/Vector.lean` transports
+existing `vectorEquiv_mulVec` in `HexMatrixTheory/Vector.lean` transports
 matrix-vector products over `[Semiring F]`.
 
 For every `Hex.Matrix.solve A b = .error y`, require
@@ -198,17 +198,17 @@ fixture emission or oracle tests.
   instances is not assumed. Transporting an already computed result between
   them would require an additional explicit agreement proof.
 - `RationalFn Rat`: follow
-  [hex-rational-fn-mathlib's instance contract](../../HexRationalFnMathlib/SPEC/hex-rational-fn-mathlib.md#coefficient-instances-and-representation).
+  [hex-rational-fn-theory's instance contract](../../HexRationalFnTheory/SPEC/hex-rational-fn-theory.md#coefficient-instances-and-representation).
   Choose the Mathlib-induced lightweight field on `Rat` before forming the
   rational-function type, and the induced field on that type before forming
-  row-reduction calls. Use `HexRationalFnMathlib.field` and its equivalence
+  row-reduction calls. Use `HexRationalFnTheory.field` and its equivalence
   with `RatFunc Rat` for these examples. Computational fixtures separately
   exercise the implementation with its executable instances. Changing
   instance priorities does not convert previously defined values.
 - `ZMod64 p`: the tree provides an executable field under `Bounds p` and
   `PrimeModulus p`, but no Mathlib `Field (ZMod64 p)`. For these examples,
   transport the computational success and failure equations entrywise through
-  the existing `HexModArithMathlib.ZMod64.equiv` to `ZMod p`. Supply the prime
+  the existing `HexModArithTheory.ZMod64.equiv` to `ZMod p`. Supply the prime
   hypotheses for the executable and Mathlib fields. Multiplication, addition,
   zero preservation and injectivity transport the inverse identities and
   separating witness. Surjectivity also transports the quantified solution
@@ -228,19 +228,19 @@ that consumer-level comparison adds no dependency between the libraries.
 
 ## Frontend implementation and validation
 
-The frontend lives in `HexRowReduceMathlib/Tactic.lean`; list certificates belong to
+The frontend lives in `HexRowReduceTheory/Tactic.lean`; list certificates belong to
 `HexRowReduce/Kernel.lean`, and the companion's soundness theorems accept arbitrary
-checked witnesses. Proof tests live in `HexRowReduceMathlib/Tests.lean`; malformed
+checked witnesses. Proof tests live in `HexRowReduceTheory/Tests.lean`; malformed
 certificate regressions also belong in the Mathlib-free conformance driver.
 
 The tactic contracts below are design requirements. Their kernel-certificate
 subsections specify additions owned by the Mathlib-free algorithm library;
 they do not move that code into this companion. When implementing those
 additions, cross-link the algorithm's kernel-certificate SPEC to this contract.
-`libraries.yml` registers `bench/HexRowReduceMathlib/ProofProbe`; CI builds
+`libraries.yml` registers `bench/HexRowReduceTheory/ProofProbe`; CI builds
 those probes, which is the frontend's Phase-4 requirement.
 
-Representative example files under `bench/HexRowReduceMathlib/ProofProbe`
+Representative example files under `bench/HexRowReduceTheory/ProofProbe`
 exercise inverse results, product equalities, singularity, unique/affine
 solutions and inconsistency. CI builds them through
 `HexStructuralTacticProofProbe` on every PR. These examples and the ordinary
@@ -255,7 +255,7 @@ This is a required frontend extension to the field inverse correspondence
 above, conditional on implementing its algorithm contracts from
 [issue #10181](https://github.com/kim-em/hex-dev/issues/10181). Follow
 [the matrix tactic protocol](../../SPEC/matrix-tactics.md) and
-[the `rank` template](../../HexRankMathlib/SPEC/hex-rank-mathlib.md#the-rank-tactic).
+[the `rank` template](../../HexRankTheory/SPEC/hex-rank-theory.md#the-rank-tactic).
 List witness/checker/producer additions belong to HexRowReduce and their
 Mathlib transport and frontend belong here, without a new library.
 
@@ -285,7 +285,7 @@ its codec and field transport are proved; composite moduli and symbolic
 entries are outside this handler. Rational functions are covered by the
 algorithm SPEC, but are not promised by this numeric frontend.
 
-Use [the shared literal layer](../../HexMatrixMathlib/SPEC/hex-matrix-mathlib.md#matrix-literals)
+Use [the shared literal layer](../../HexMatrixTheory/SPEC/hex-matrix-theory.md#matrix-literals)
 for both `A` and `B`. Request against its SPEC field-aware term elaboration,
 rational/residue codecs with proved arithmetic agreement, and vector
 literal identification for the kernel witness. These requests are shared
@@ -325,8 +325,8 @@ Mathlib inverse. These are new arbitrary-witness transport lemmas. They
 must not assume a positive dimension, nonzero determinant in the singular
 case, or that quoted data is definitionally the producer's output.
 
-Required result signature in `HexRowReduceMathlib/Kernel.lean` (namespace
-`HexMatrixMathlib`), using the same coherent field instance as above:
+Required result signature in `HexRowReduceTheory/Kernel.lean` (namespace
+`HexMatrixTheory`), using the same coherent field instance as above:
 
 ```lean
 inductive InverseResult {F : Type u} [Field F] {n : Nat}
@@ -346,7 +346,7 @@ def checkInverseList (n : Nat) (rows : List (List Rat))
 noncomputable def inverse_of_checkList {n : Nat}
     (A : Matrix (Fin n) (Fin n) ℚ) (rows : List (List Rat))
     (c : Hex.Matrix.InverseWitness)
-    (hA : A = HexMatrixMathlib.ofLists n n rows)
+    (hA : A = HexMatrixTheory.ofLists n n rows)
     (hc : Hex.Matrix.checkInverseList n rows c = true) : InverseResult A
 ```
 
@@ -367,7 +367,7 @@ section excludes such a wrapper only from the earlier algorithm extension;
 it must be extended before this frontend ships. The `inverse?` API stays intact.
 Re-check either list witness before quoting.
 
-Follow `HexRankMathlib/Kernel.lean` and `Tactic.lean`: shared literal
+Follow `HexRankTheory/Kernel.lean` and `Tactic.lean`: shared literal
 identification, list soundness wrapper, and one synchronous auxiliary theorem
 covering all proof fields or the requested orientation. Do not kernel
 pre-check. Other operations/carriers are `notApplicable`; an in-fragment
@@ -392,7 +392,7 @@ The CI example coverage is specified in [Frontend implementation and validation]
 
 This frontend uses the complete solve algorithm and correspondence above.
 Follow [the matrix tactic protocol](../../SPEC/matrix-tactics.md) and
-[the `rank` template](../../HexRankMathlib/SPEC/hex-rank-mathlib.md#the-rank-tactic).
+[the `rank` template](../../HexRankTheory/SPEC/hex-rank-theory.md#the-rank-tactic).
 It shares HexRowReduce's field certificate primitives with `inverse`.
 
 ### Goals, result and carriers
@@ -426,7 +426,7 @@ dot product, then leaves the goal unproved.
 
 Use the same Mathlib field assumptions, initial `ℚ` fragment, optional prime
 `ZMod p` arm and instance discipline as `inverse`. Import matrix recognition
-from [the shared literal layer](../../HexMatrixMathlib/SPEC/hex-matrix-mathlib.md#matrix-literals).
+from [the shared literal layer](../../HexMatrixTheory/SPEC/hex-matrix-theory.md#matrix-literals).
 Request against that SPEC the field codecs and closed vector adapters for
 `b` and `x`, with their proved identifications; share the requests with
 `inverse`. Unsupported symbolic fields/rational-function expressions do not
@@ -464,7 +464,7 @@ well-founded recursion or replay of row reduction/solve/nullspace search.
 Required new `solve_of_checkList` proves the residual equality for decoded
 lists; the complete branch additionally reconstructs an `IsRowReduced`
 witness from the checked identities and shape. The existing
-`HexMatrixMathlib.nullspace_span_eq_ker` takes Mathlib `[Field F]` and
+`HexMatrixTheory.nullspace_span_eq_ker` takes Mathlib `[Field F]` and
 `IsRowReduced M D`, and identifies the computed nullspace span with the
 kernel. Reuse it, plus the free-coordinate identity for uniqueness, to
 prove the term record's affine-space statement. Expose or reuse the private
@@ -474,8 +474,8 @@ and rules out every solution by associativity. None of these new lemmas
 requires `solve A b = ...`. Wrappers take matrix/vector literal
 identifications for the actual Mathlib goal, just like rank's `hA` wrapper.
 
-Required result signature in `HexRowReduceMathlib/Kernel.lean`, namespace
-`HexMatrixMathlib`; `c` is explicitly indexed by the quoted nullity:
+Required result signature in `HexRowReduceTheory/Kernel.lean`, namespace
+`HexMatrixTheory`; `c` is explicitly indexed by the quoted nullity:
 
 ```lean
 inductive SolveResult {F : Type u} [Field F] {n m : Nat}
@@ -494,7 +494,7 @@ inductive SolveResult {F : Type u} [Field F] {n m : Nat}
 def checkSolutionList (n m : Nat) (rows : List (List Rat))
     (rhs candidate : List Rat) : Bool
 
--- Direct residual soundness, namespace HexMatrixMathlib:
+-- Direct residual soundness, namespace HexMatrixTheory:
 theorem solve_of_checkList {n m : Nat}
     (A : Matrix (Fin n) (Fin m) ℚ) (b : Fin n → ℚ) (x : Fin m → ℚ)
     (rows : List (List Rat)) (rhs candidate : List Rat)
@@ -524,7 +524,7 @@ solution, the direct residual check accepts any valid `x`; if it fails, use
 the complete producer to distinguish a wrong candidate from inconsistency.
 Re-check all emitted list data in compiled code before quoting.
 
-Follow `HexRankMathlib/Kernel.lean` and `Tactic.lean`: identify literals once,
+Follow `HexRankTheory/Kernel.lean` and `Tactic.lean`: identify literals once,
 quote the witness, and build all proof fields/the goal through one synchronous
 auxiliary theorem. No preliminary kernel check or native proof trust. Other
 operations/carriers are `notApplicable`; missing in-fragment codecs or

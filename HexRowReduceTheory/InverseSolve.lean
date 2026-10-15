@@ -6,13 +6,13 @@ Authors: Kim Morrison
 
 module
 
-public import HexRowReduceMathlib.RankSpanNullspace
-public import HexMatrixMathlib.Algebra
+public import HexRowReduceTheory.RankSpanNullspace
+public import HexMatrixTheory.Algebra
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 public section
 
-namespace HexMatrixMathlib
+namespace HexMatrixTheory
 
 universe u
 variable {F : Type u} [Field F] [DecidableEq F] {n m : Nat}
@@ -165,4 +165,4 @@ theorem solve?_none_witness (A : Hex.Matrix F n m) (b : Vector F n) :
     · simpa only [vector_vecMul, vector_zero, Equiv.apply_symm_apply] using ha
     · simpa only [dotProduct_eq, Equiv.apply_symm_apply] using hb
 
-end HexMatrixMathlib
+end HexMatrixTheory
